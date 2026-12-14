@@ -953,6 +953,10 @@ public class OtpMbox {
             final int len = l.length;
 
             for (int i = 0; i < len; i++) {
+                // Remove the connection entry for every link, including ones with an
+                // unlink in flight. unlink() only marks the link; the entry goes when
+                // the ack arrives, and closing this mailbox means it never will.
+                // The exit signal below is only for links that are not unlinking.
                 final OtpErlangPid remote = l[i].remote();
                 final String node = remote.node();
                 if (!node.equals(home.node())) {
