@@ -36,7 +36,7 @@ class FakeCouchDB(manager: OTPProcessContext) {
     mb.send(managerPid, tuple(atom("$gen_call"), tuple(mb.self, ref), req))
     mb.receive(10000) match {
       case reply: OtpErlangTuple if reply.arity == 2 && reply.elementAt(0) == ref => reply.elementAt(1)
-      case other                                                                 => throw new IllegalStateException(s"unexpected reply $other")
+      case other => throw new IllegalStateException(s"unexpected reply $other")
     }
   }
 
@@ -55,7 +55,7 @@ class FakeCouchDB(manager: OTPProcessContext) {
 }
 
 object FakeCouchDB {
-  def atom(s: String)                       = new OtpErlangAtom(s)
-  def bin(s: String)                        = new OtpErlangBinary(s.getBytes("UTF-8"))
-  def tuple(elems: OtpErlangObject*)        = new OtpErlangTuple(elems.toArray)
+  def atom(s: String)                = new OtpErlangAtom(s)
+  def bin(s: String)                 = new OtpErlangBinary(s.getBytes("UTF-8"))
+  def tuple(elems: OtpErlangObject*) = new OtpErlangTuple(elems.toArray)
 }
