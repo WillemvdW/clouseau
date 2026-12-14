@@ -17,8 +17,8 @@ import org.junit.Assert.assertEquals
 
 class OtpLinksLeakSpec {
   private val N                      = 200
-  private var clu: OtpNode           = _
-  private var dbc: OtpNode           = _
+  private var localNode: OtpNode     = _
+  private var remoteNode: OtpNode    = _
   private var epmdAvailable: Boolean = false
 
   @Before def setUp(): Unit = {
@@ -32,21 +32,21 @@ class OtpLinksLeakSpec {
     Assume.assumeTrue("epmd is not running", epmdAvailable)
 
     val suffix = System.nanoTime().toString
-    clu = new OtpNode(s"clu$suffix@localhost", "cookie")
-    dbc = new OtpNode(s"dbc$suffix@localhost", "cookie")
+    localNode = new OtpNode(s"local$suffix@localhost", "cookie")
+    remoteNode = new OtpNode(s"remote$suffix@localhost", "cookie")
     // Establish the connection
-    val boot = clu.createMbox()
-    val peer = dbc.createMbox()
+    val boot = localNode.createMbox()
+    val peer = remoteNode.createMbox()
     boot.send(peer.self(), new OtpErlangAtom("hi"))
     peer.receive(5000L)
   }
 
   @After def tearDown(): Unit = {
-    if (clu != null) clu.close()
-    if (dbc != null) dbc.close()
+    if (localNode != null) localNode.close()
+    if (remoteNode != null) remoteNode.close()
   }
 
-  private def connectionLinks: Int = clu.getConnection(dbc.node()).links.count
+  private def connectionLinks: Int = localNode.getConnection(remoteNode.node()).links.count
 
   private def awaitConnectionLinks(expected: Int): Unit = {
     val deadline = System.currentTimeMillis() + 5000
@@ -56,8 +56,8 @@ class OtpLinksLeakSpec {
 
   private def linkPairs(): Seq[(OtpMbox, OtpMbox)] = {
     val pairs = (1 to N).map { _ =>
-      val remote = dbc.createMbox()
-      val local  = clu.createMbox()
+      val remote = remoteNode.createMbox()
+      val local  = localNode.createMbox()
       local.link(remote.self())
       (local, remote)
     }
