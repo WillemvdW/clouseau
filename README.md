@@ -21,6 +21,26 @@ However, there are some notable changes to the deployment:
  * CouchDB 3.5.0 is required.
  * `clouseau.ini` is replaced by [`clouseau.conf`](clouseau.conf).
 
+## Configuration
+
+In our couchdb local.ini ensure that you have set up the dreyfus reference to your clouseau node.
+[dreyfus]
+name = clouseau1@127.0.0.1
+
+This should match the configuration of the clouseau.conf file:
+config: [
+  {
+    node: {
+      # The name of the Erlang node created by the service, leave this unchanged.
+      name: clouseau1
+      # The domain must be reachable by CouchDB. 127.0.0.1 is standard for a
+      # single-node setup where both services run on the same host.
+      domain: 127.0.0.1
+      # This MUST match the distributed Erlang cookie used by your CouchDB nodes.
+      cookie: "<replace with the cookie in the vm.args of the couchdb server>"
+
+
+
 ## Running the application
 
 Each release ships a JAR file that could be run as follows.
